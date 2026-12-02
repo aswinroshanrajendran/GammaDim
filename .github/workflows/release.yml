@@ -16,9 +16,9 @@ jobs:
   build:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
 
@@ -46,7 +46,7 @@ jobs:
           **Download ``GammaDim.exe`` below**, move it to a permanent folder (e.g. ``C:\Tools``) and double-click it.
           The round icon appears in the tray next to the clock (it may be under the ^ arrow).
 
-          Windows may show *"Windows protected your PC"* because the app isn't code-signed: click **More info → Run anyway**.
+          Windows may show *"Windows protected your PC"* because the app isn't code-signed: click **More info â†’ Run anyway**.
           This .exe was built automatically by GitHub Actions from the source code in this repository.
 
           SHA-256: ``$sha``
