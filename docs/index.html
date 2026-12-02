@@ -57,7 +57,7 @@
     {"@type": "Question", "name": "How do I make my laptop screen darker than the lowest brightness on Windows?",
      "acceptedAnswer": {"@type": "Answer", "text": "Install GammaDim, left-click its tray icon and drag the brightness slider down. To go below 50%, choose 'Allow dimming below 50%' in its right-click menu once and restart the PC; then it can go down to 10%."}},
     {"@type": "Question", "name": "Why does my screen dimmer flicker when I switch windows or scroll?",
-     "acceptedAnswer": {"@type": "Answer", "text": "Most screen dimmers draw a dark semi-transparent overlay window on top of everything, which Windows briefly redraws or reorders when windows change, causing flicker. GammaDim changes the graphics driver's gamma ramp instead, so there is no overlay and nothing to flicker."}},
+     "acceptedAnswer": {"@type": "Answer", "text": "Many screen dimmers draw a dark semi-transparent overlay window on top of everything, which Windows briefly redraws or reorders when windows change, causing flicker. GammaDim changes the graphics driver's gamma ramp instead, so there is no overlay and nothing to flicker."}},
     {"@type": "Question", "name": "What is gamma dimming?",
      "acceptedAnswer": {"@type": "Answer", "text": "The gamma ramp is a lookup table in the graphics driver that every pixel passes through on its way to the screen. Scaling it down makes the whole picture darker after all apps have drawn, without any window on top."}},
     {"@type": "Question", "name": "How dark can GammaDim make the screen?",
@@ -177,8 +177,8 @@
   <h2>Frequently asked questions</h2>
   <h3>How do I make my laptop screen darker than the lowest brightness?</h3>
   <p>Run GammaDim and drag its slider down. Enable "Allow dimming below 50%" once (then restart) to reach 10%.</p>
-  <h3>Why do other screen dimmers flicker?</h3>
-  <p>They draw an overlay window that Windows briefly redraws or reorders when windows change. GammaDim has no overlay.</p>
+  <h3>Why do overlay screen dimmers flicker?</h3>
+  <p>They draw a dark overlay window that Windows briefly redraws or reorders when windows change. GammaDim has no overlay.</p>
   <h3>Is it safe?</h3>
   <p>Yes. No admin rights for normal use, no permanent changes unless you opt in (each one can be undone from the menu), and the normal
     screen is restored when it quits, crashes or is killed. <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>0</kbd> always resets instantly.</p>

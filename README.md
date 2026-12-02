@@ -12,7 +12,7 @@
 GammaDim is a tiny tray app for Windows 10/11. It dims the whole screen (every app,
 every window, every connected display) by lowering the graphics driver's **gamma ramp**,
 the colour lookup table the GPU applies to every pixel. It doesn't place a dark see-through
-window over your screen like most "screen dimmer" apps, so there is **no flicker or flashing**
+window over your screen like many "screen dimmer" apps (PangoBright, for example), so there is **no flicker or flashing**
 when you switch windows, scroll, open menus or play video.
 
 ![GammaDim slider panel](docs/slider-panel.png)
@@ -38,7 +38,7 @@ driver called the **gamma ramp**. It says "for input brightness X, actually send
 it's a straight line (X → X). GammaDim scales that line down, for example X → 0.4·X, so
 **everything** on the screen comes out at 40% brightness, after all apps have finished drawing.
 
-Most other screen dimmers instead put a **dark, semi-transparent window on top of everything**.
+Many other screen dimmers (PangoBright, for example) instead put a **dark, semi-transparent window on top of everything**.
 Windows has to keep that overlay above every other window. When you switch apps, open a menu, scroll
 or play video, the overlay is briefly redrawn or pushed behind, and you see it **flicker or flash**.
 GammaDim draws nothing on screen, so there is nothing to flicker. Night Light, f.lux and games use the same gamma
@@ -249,7 +249,7 @@ Download GammaDim, run it, left-click its tray icon and drag the slider down. Tu
 *Allow dimming below 50%* once (right-click menu, then restart) to go as low as 10%.
 
 **Why does my screen dimmer flicker when I switch windows or scroll?**
-Most dimmers are a dark overlay window drawn on top of everything, and Windows briefly redraws or reorders it
+Many dimmers are a dark overlay window drawn on top of everything, and Windows briefly redraws or reorders it
 when windows change. GammaDim uses the graphics driver's gamma ramp instead, so there is no overlay
 and nothing to flicker. See [What is gamma](#what-is-gamma-and-why-doesnt-it-flicker).
 
