@@ -1,0 +1,42 @@
+name: Something doesn't work
+description: GammaDim doesn't dim, flickers, crashes, or behaves unexpectedly
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! If your screen is too dark right now, press **Ctrl+Alt+0** (or **Win+Ctrl+Shift+B**).
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: GammaDim version
+      description: Right-click the tray icon. The version is on the "Help & updates" line.
+      placeholder: "1.0.0"
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      placeholder: "Windows 11 24H2"
+  - type: input
+    id: gpu
+    attributes:
+      label: Laptop / PC model and graphics
+      placeholder: "ASUS TUF A15, AMD Radeon + NVIDIA RTX 3060"
+  - type: dropdown
+    id: hdr
+    attributes:
+      label: Is HDR turned on? (Settings, Display)
+      options: ["No", "Yes", "Not sure"]
+  - type: textarea
+    id: log
+    attributes:
+      label: Log file (optional)
+      description: Paste the last lines of %APPDATA%\GammaDim\gammadim.log
+      render: text

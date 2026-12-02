@@ -1,0 +1,16 @@
+# build output (the .exe goes in GitHub Releases, not in the repo)
+build/
+dist/
+*.spec
+gammadim.ico
+
+# Python
+__pycache__/
+*.pyc
+
+# local scratch
+tools/_*
+*.log
+
+# personal portfolio notes (not part of the public project)
+portfolio/

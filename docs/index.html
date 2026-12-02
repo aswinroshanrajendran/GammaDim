@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GammaDim: Flicker-free screen dimmer for Windows 10 and 11 (free)</title>
+<meta name="description" content="Make your Windows screen darker than the lowest brightness setting without flicker. GammaDim dims every app and monitor using the graphics driver's gamma ramp instead of an overlay. Free, open source, no installer.">
+<link rel="canonical" href="https://aswinroshanrajendran.github.io/GammaDim/">
+<meta name="theme-color" content="#1f1f1f">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="GammaDim: flicker-free screen dimmer for Windows">
+<meta property="og:description" content="Dim your screen below Windows' minimum brightness, with no overlay flicker. Free and open source.">
+<meta property="og:url" content="https://aswinroshanrajendran.github.io/GammaDim/">
+<meta property="og:image" content="https://aswinroshanrajendran.github.io/GammaDim/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://aswinroshanrajendran.github.io/GammaDim/social-preview.png">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "GammaDim",
+  "description": "Flicker-free screen dimmer for Windows that dims below minimum brightness using the graphics driver's gamma ramp instead of an overlay window.",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Windows 10, Windows 11",
+  "softwareVersion": "1.0.0",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "downloadUrl": "https://github.com/aswinroshanrajendran/GammaDim/releases/latest",
+  "url": "https://aswinroshanrajendran.github.io/GammaDim/",
+  "codeRepository": "https://github.com/aswinroshanrajendran/GammaDim",
+  "license": "https://opensource.org/licenses/MIT",
+  "screenshot": "https://aswinroshanrajendran.github.io/GammaDim/slider-panel.png",
+  "fileSize": "7MB",
+  "author": { "@type": "Person", "name": "Aswin Roshan", "url": "https://github.com/aswinroshanrajendran" },
+  "featureList": [
+    "Dims below Windows minimum brightness down to 10%",
+    "No flicker: no overlay window",
+    "Brightness slider in the system tray",
+    "Warm evening tint with three strengths",
+    "Hotkeys Ctrl+Alt+Up, Ctrl+Alt+Down, Ctrl+Alt+T, Ctrl+Alt+0",
+    "Works on every connected monitor",
+    "Re-applies automatically after games or driver resets",
+    "Always restores the normal screen when closed or killed",
+    "Optional start with Windows",
+    "One-click uninstall that removes everything it created"
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {"@type": "Question", "name": "How do I make my laptop screen darker than the lowest brightness on Windows?",
+     "acceptedAnswer": {"@type": "Answer", "text": "Install GammaDim, left-click its tray icon and drag the brightness slider down. To go below 50%, choose 'Allow dimming below 50%' in its right-click menu once and restart the PC; then it can go down to 10%."}},
+    {"@type": "Question", "name": "Why does my screen dimmer flicker when I switch windows or scroll?",
+     "acceptedAnswer": {"@type": "Answer", "text": "Most screen dimmers draw a dark semi-transparent overlay window on top of everything, which Windows briefly redraws or reorders when windows change, causing flicker. GammaDim changes the graphics driver's gamma ramp instead, so there is no overlay and nothing to flicker."}},
+    {"@type": "Question", "name": "What is gamma dimming?",
+     "acceptedAnswer": {"@type": "Answer", "text": "The gamma ramp is a lookup table in the graphics driver that every pixel passes through on its way to the screen. Scaling it down makes the whole picture darker after all apps have drawn, without any window on top."}},
+    {"@type": "Question", "name": "How dark can GammaDim make the screen?",
+     "acceptedAnswer": {"@type": "Answer", "text": "Out of the box Windows limits gamma dimming to about 50%. After choosing 'Allow dimming below 50%' in GammaDim's menu (admin prompt, then restart) it goes down to 10%, its safety floor. This is on top of the normal Windows brightness, so it is much darker than Windows alone allows."}},
+    {"@type": "Question", "name": "Is GammaDim safe?",
+     "acceptedAnswer": {"@type": "Answer", "text": "Yes. It needs no installer or admin rights, never goes below 10%, restores the normal screen when it quits, crashes or is killed, has no internet access and collects no data. It is open source under the MIT licence."}},
+    {"@type": "Question", "name": "Does GammaDim work with HDR?",
+     "acceptedAnswer": {"@type": "Answer", "text": "No. Windows ignores gamma ramps while HDR is on, so turn HDR off to use GammaDim."}},
+    {"@type": "Question", "name": "How do I uninstall GammaDim?",
+     "acceptedAnswer": {"@type": "Answer", "text": "Right-click the tray icon and choose 'Uninstall GammaDim...'. It restores the normal screen, removes the startup task and its settings, offers to restore the Windows 50% limit, closes, and opens the folder so you can delete GammaDim.exe."}},
+    {"@type": "Question", "name": "Does GammaDim save battery?",
+     "acceptedAnswer": {"@type": "Answer", "text": "No. It darkens the image, not the backlight. Lower the normal Windows brightness first, then use GammaDim to go darker."}}
+  ]
+}
+</script>
+<style>
+  :root { --bg:#ffffff; --fg:#1b1b1b; --muted:#5c5c5c; --card:#f4f5f7; --line:#e2e4e8; --accent:#0a66c2; --accent-fg:#fff; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#141414; --fg:#f1f1f1; --muted:#a9a9a9; --card:#1f1f1f; --line:#2e2e2e; --accent:#4cc2ff; --accent-fg:#000; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); line-height:1.6;
+         font: 17px/1.6 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 48px 22px 80px; }
+  h1 { font-size: clamp(30px, 5vw, 44px); line-height:1.15; margin: 0 0 14px; letter-spacing:-0.02em; }
+  h2 { font-size: 24px; margin: 56px 0 12px; letter-spacing:-0.01em; }
+  h3 { font-size: 18px; margin: 26px 0 6px; }
+  p, li { color: var(--fg); }
+  .lead { font-size: 20px; color: var(--muted); margin: 0 0 26px; max-width: 46em; }
+  .cta { display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin: 0 0 34px; }
+  .btn { display:inline-block; padding: 12px 22px; border-radius: 8px; font-weight:600; text-decoration:none; }
+  .btn-primary { background: var(--accent); color: var(--accent-fg); }
+  .btn-secondary { border:1px solid var(--line); color: var(--fg); }
+  .small { font-size: 14px; color: var(--muted); }
+  img.shot { width:100%; max-width:460px; border-radius:12px; display:block; margin: 8px 0 4px; box-shadow: 0 8px 30px rgba(0,0,0,.25); }
+  .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+  .card { background: var(--card); border:1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
+  .card h3 { margin-top: 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 16px; }
+  th, td { text-align:left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  kbd { font: 13px/1 Consolas, monospace; border:1px solid var(--line); border-bottom-width:2px; border-radius:4px; padding:3px 6px; background:var(--card); }
+  ol li { margin: 6px 0; }
+  a { color: var(--accent); }
+  footer { margin-top: 64px; border-top:1px solid var(--line); padding-top: 18px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>GammaDim: a flicker-free screen dimmer for Windows</h1>
+  <p class="lead">Make your screen darker than Windows' lowest brightness setting, across every app and monitor,
+    <strong>without the flicker</strong> that overlay dimmers cause when you switch windows or scroll.
+    Free and open source, with no installer.</p>
+
+  <div class="cta">
+    <a class="btn btn-primary" href="https://github.com/aswinroshanrajendran/GammaDim/releases/latest">Download for Windows</a>
+    <a class="btn btn-secondary" href="https://github.com/aswinroshanrajendran/GammaDim">Source code on GitHub</a>
+    <span class="small">Version 1.0.0 · Windows 10 and 11 · 7 MB · MIT licence</span>
+  </div>
+
+  <img class="shot" src="slider-panel.png" width="455" height="152"
+       alt="GammaDim brightness slider panel with warm tint and strength buttons, Windows 11 style">
+  <p class="small">Left-click the tray icon to open the brightness slider.</p>
+
+  <h2>Why GammaDim</h2>
+  <div class="grid">
+    <div class="card"><h3>No flicker</h3>It doesn't draw a dark window over your screen. It dims through the graphics driver, so nothing flashes when apps change.</div>
+    <div class="card"><h3>Darker than Windows allows</h3>Go down to 10% brightness, ideal for a dark room at night.</div>
+    <div class="card"><h3>Warm evening tint</h3>Optional amber colour with three strengths, toggled with <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>T</kbd>.</div>
+    <div class="card"><h3>Safe by design</h3>The screen comes back to normal if the app quits, crashes or is killed. It never goes below 10%.</div>
+    <div class="card"><h3>Every monitor</h3>Dims all connected displays and re-applies automatically after games or driver resets.</div>
+    <div class="card"><h3>Easy to remove</h3>Right-click → Uninstall removes everything it created in one step: no installer, no leftovers.</div>
+    <div class="card"><h3>Tiny and private</h3>About 35 MB of RAM and 0% CPU when idle. No internet access, no data collection.</div>
+  </div>
+
+  <h2>What is gamma dimming?</h2>
+  <p>Every pixel your PC shows passes through a small lookup table in the graphics driver called the
+    <strong>gamma ramp</strong>. Normally it leaves colours unchanged. GammaDim scales it down, so the whole
+    picture comes out darker after every app has finished drawing. Overlay dimmers instead put a semi-transparent
+    black window on top of everything; Windows has to keep re-stacking that window, which is why they flicker.</p>
+
+  <h2>How low can it go?</h2>
+  <table>
+    <tr><th>Setting</th><th>Darkest level</th></tr>
+    <tr><td>Out of the box</td><td><strong>50%</strong>. Windows refuses gamma changes darker than about half by default.</td></tr>
+    <tr><td>After <em>Allow dimming below 50%</em> (one click, admin prompt, restart)</td><td><strong>10%</strong>: GammaDim's safety floor, so the screen is never black</td></tr>
+  </table>
+  <p>GammaDim's level comes <strong>on top of</strong> your normal Windows brightness. Windows at its lowest brightness
+    plus GammaDim at 10% is far darker than Windows alone allows, ideal for a dark room at night.</p>
+
+  <h2>How GammaDim solves it</h2>
+  <table>
+    <tr><th>The problem</th><th>What GammaDim does</th></tr>
+    <tr><td>Windows' lowest brightness is still too bright</td><td>Darkens the picture itself, below the backlight minimum</td></tr>
+    <tr><td>Overlay dimmers flicker</td><td>Uses the driver's gamma ramp, so there's no overlay window at all</td></tr>
+    <tr><td>Windows caps gamma dimming at 50%</td><td>One menu click changes that Windows setting safely, and can undo it</td></tr>
+    <tr><td>Games and drivers can reset gamma</td><td>Checks every 2 seconds and quietly re-applies</td></tr>
+    <tr><td>Fear of being stuck with a black screen</td><td>10% floor, instant <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>0</kbd> reset, and a watchdog that restores the screen even if the app is killed</td></tr>
+  </table>
+
+  <h2>How to install</h2>
+  <ol>
+    <li>Download <strong>GammaDim.exe</strong> from the <a href="https://github.com/aswinroshanrajendran/GammaDim/releases/latest">latest release</a>.</li>
+    <li>Move it to a permanent folder, for example <code>C:\Tools</code>.</li>
+    <li>Double-click it. If Windows shows "Windows protected your PC", click <strong>More info → Run anyway</strong>. The app is open source but not code-signed.</li>
+    <li>Left-click the round tray icon next to the clock (it may be under the <strong>^</strong> arrow) and drag the slider.</li>
+    <li>Optional: right-click the icon → <strong>Allow dimming below 50%</strong>, approve the admin prompt, and restart. Tick <strong>Start with Windows</strong> to run it at every login.</li>
+  </ol>
+
+  <h2>Keyboard shortcuts</h2>
+  <table>
+    <tr><th>Shortcut</th><th>Action</th></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>↑</kbd> / <kbd>↓</kbd></td><td>Brighter / dimmer in 5% steps</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>T</kbd></td><td>Warm tint on/off</td></tr>
+    <tr><td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>0</kbd></td><td>Back to normal instantly</td></tr>
+  </table>
+
+  <h2>Frequently asked questions</h2>
+  <h3>How do I make my laptop screen darker than the lowest brightness?</h3>
+  <p>Run GammaDim and drag its slider down. Enable "Allow dimming below 50%" once (then restart) to reach 10%.</p>
+  <h3>Why do other screen dimmers flicker?</h3>
+  <p>They draw an overlay window that Windows briefly redraws or reorders when windows change. GammaDim has no overlay.</p>
+  <h3>Is it safe?</h3>
+  <p>Yes. No admin rights for normal use, no permanent changes unless you opt in (each one can be undone from the menu), and the normal
+    screen is restored when it quits, crashes or is killed. <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>0</kbd> always resets instantly.</p>
+  <h3>Does it work with HDR, games and multiple monitors?</h3>
+  <p>Games and multiple monitors: yes. HDR: no, because Windows ignores gamma while HDR is on.</p>
+  <h3>How do I uninstall it?</h3>
+  <p>Right-click the tray icon → <strong>Uninstall GammaDim...</strong>. It cleans up everything and opens the folder so you can delete the .exe.</p>
+  <h3>Does it save battery?</h3>
+  <p>No. It darkens the image, not the backlight. Lower the normal brightness first, then use GammaDim to go darker.</p>
+  <p>More answers are in the <a href="https://github.com/aswinroshanrajendran/GammaDim#faq">full FAQ on GitHub</a>.</p>
+
+  <footer class="small">
+    GammaDim is free and open source (MIT) by <a href="https://github.com/aswinroshanrajendran">Aswin Roshan</a>.
+    <a href="https://github.com/aswinroshanrajendran/GammaDim/issues/new/choose">Report a problem or tell us it works on your PC</a> ·
+    <a href="https://github.com/aswinroshanrajendran/GammaDim/discussions">Questions and ideas</a>.
+  </footer>
+</main>
+</body>
+</html>

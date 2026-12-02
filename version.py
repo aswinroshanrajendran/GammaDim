@@ -1,0 +1,5 @@
+"""Single place for the version number and project links (used by the app, build and website)."""
+VERSION = "1.0.0"
+REPO_URL = "https://github.com/aswinroshanrajendran/GammaDim"
+SITE_URL = "https://aswinroshanrajendran.github.io/GammaDim/"
+DESCRIPTION = "Flicker-free screen dimmer for Windows: dims below minimum brightness using gamma"

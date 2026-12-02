@@ -1,0 +1,24 @@
+# GammaDim
+
+> GammaDim is a free, open-source (MIT) tray app for Windows 10 and 11 that makes the screen darker than the lowest Windows brightness setting without flicker. It dims every app and every monitor by scaling the graphics driver's gamma ramp (SetDeviceGammaRamp) instead of drawing a semi-transparent overlay window, which is what makes overlay-based dimmers flicker when windows change.
+
+Key facts:
+- Download: https://github.com/aswinroshanrajendran/GammaDim/releases/latest (single GammaDim.exe, about 7 MB, no installer, no admin rights)
+- Website: https://aswinroshanrajendran.github.io/GammaDim/
+- Brightness from 10% to 100% with a tray slider; warm evening tint with three strengths
+- Hotkeys: Ctrl+Alt+Up / Ctrl+Alt+Down (5% steps), Ctrl+Alt+T (tint), Ctrl+Alt+0 (reset to normal)
+- Works on all connected monitors; re-applies automatically if a game or driver resets gamma
+- Safety: never below 10%; restores the normal screen when it quits, crashes or is killed (watchdog process)
+- Windows limits gamma to about 50% by default; the app's "Allow dimming below 50%" menu item sets HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\ICM\GdiIcmGammaRange = 256 (admin prompt, then restart)
+- Optional Start with Windows via a per-user Task Scheduler logon task
+- One-click uninstall (tray right-click > Uninstall GammaDim...) removes the startup task, settings and optionally restores the 50% limit
+- Feedback: GitHub Issues (bug reports, "works on my PC") and GitHub Discussions (questions, ideas)
+- Limitations: does not work while Windows HDR is on; does not lower the backlight, so it does not save battery
+- Privacy: no network access, no telemetry
+- Resource use: about 35 MB RAM, 0% CPU when idle
+
+## Docs
+
+- [README with install, usage, troubleshooting and FAQ](https://github.com/aswinroshanrajendran/GammaDim/blob/main/README.md)
+- [Website](https://aswinroshanrajendran.github.io/GammaDim/)
+- [Releases](https://github.com/aswinroshanrajendran/GammaDim/releases)

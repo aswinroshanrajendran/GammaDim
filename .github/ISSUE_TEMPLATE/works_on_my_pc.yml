@@ -1,0 +1,30 @@
+name: It works on my PC
+description: Tell others GammaDim works on your hardware (helps people decide to try it)
+labels: [compatibility]
+body:
+  - type: input
+    id: device
+    attributes:
+      label: Laptop / PC model
+      placeholder: "Dell XPS 13 9310"
+    validations:
+      required: true
+  - type: input
+    id: gpu
+    attributes:
+      label: Graphics (the one driving the screen)
+      placeholder: "Intel Iris Xe"
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      placeholder: "Windows 11 23H2"
+  - type: dropdown
+    id: below50
+    attributes:
+      label: Did "Allow dimming below 50%" work?
+      options: ["Yes", "No", "Didn't try"]
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else? (external monitors, games, docks...)
