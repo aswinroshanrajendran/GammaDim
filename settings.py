@@ -18,7 +18,8 @@ OLD_CONFIG_DIR = os.path.join(os.path.dirname(CONFIG_DIR), OLD_APP_NAME)
 CONFIG_FILE = os.path.join(CONFIG_DIR, "settings.json")
 LOG_FILE = os.path.join(CONFIG_DIR, "gammadim.log")
 
-DEFAULTS = {"level": 100, "tint": False, "tint_strength": "medium", "scroll_to_dim": True}
+DEFAULTS = {"level": 100, "tint": False, "tint_strength": "medium", "scroll_to_dim": True,
+            "schedule_on": False, "schedule": [], "schedule_last": ""}
 
 RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
 GAMMA_KEY = r"SOFTWARE\Microsoft\Windows NT\CurrentVersion\ICM"

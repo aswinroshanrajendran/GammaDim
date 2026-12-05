@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.2.0 (2026-12-05)
+
+- **Schedule:** a new *Schedule* button in the slider panel (also in the right-click menu) opens a
+  Windows 11-style panel for changing the brightness and warm tint automatically at up to six times a day.
+  Each change fades in over about a minute, a brightness you set by hand is kept until the next time, and
+  if the PC was asleep or off, the right setting is applied when it wakes or you log in. Edits apply
+  immediately; the menu shows the next scheduled change. Scroll on a time to move it 15 minutes,
+  or hold Shift for 5-minute steps.
+- The slider panel is a little wider to fit the third button.
+
 ## 1.1.0 (2026-12-05)
 
 - **Scroll to dim:** point at the tray icon and roll the mouse wheel (or scroll with two fingers) to

@@ -5,6 +5,7 @@ graphics driver's gamma ramp (no overlay window, so no flicker).
     Tray icon, left click           : brightness slider panel (+ warm tint / strength buttons)
     Tray icon, right click          : presets, warm tint, start with Windows, quit
     Mouse wheel over the tray icon  : brighter / dimmer in 5% steps ("Scroll to dim")
+    Schedule button / menu item     : change brightness / tint automatically at set times
     Ctrl+Alt+Up / Ctrl+Alt+Down     : brighter / dimmer in 5% steps
     Ctrl+Alt+T                      : warm tint on/off
     Ctrl+Alt+0                      : back to normal instantly (100%, no tint)
@@ -28,9 +29,13 @@ import time
 import traceback
 from ctypes import wintypes
 
+import datetime as dt
+
 import gamma
 import icon
 import popup
+import schedule
+import schedulepanel
 import settings
 import traywheel
 import version
@@ -47,6 +52,7 @@ TIP_PREFIX = "GammaDim"
 HK_UP, HK_DOWN, HK_TINT, HK_RESET = 1, 2, 3, 4
 # timer ids
 TIMER_WATCH, TIMER_REAPPLY_SOON = 1, 2   # (traywheel.TIMER_HOVER = 3)
+TIMER_FADE = 4                          # a scheduled change fading in, 1% per tick
 # menu command ids
 CMD_LEVEL = 1000          # CMD_LEVEL + percent
 CMD_TINT = 2000
@@ -57,6 +63,7 @@ CMD_DARKER = 3002
 CMD_HELP = 3003
 CMD_UNINSTALL = 3004
 CMD_SCROLL = 3005
+CMD_SCHEDULE = 3006
 CMD_QUIT = 3999
 TINT_ORDER = ("low", "medium", "high")
 WM_TRAY = WM_APP + 1
@@ -113,6 +120,8 @@ class GammaDimApp:
     def __init__(self):
         self.cfg = settings.load()
         self.cfg["level"] = max(MIN_LEVEL, min(100, int(self.cfg["level"])))
+        self.cfg["schedule"] = schedule.normalize(self.cfg["schedule"])
+        self.fade_target = None    # level a scheduled change is fading towards, or None
         self.applied = {}          # display name -> ramp we set (to detect resets)
         self.known_displays = []   # displays seen at the last apply()
         self.effective_level = self.cfg["level"]
@@ -125,6 +134,7 @@ class GammaDimApp:
         self.hwnd = self._create_window()
         self.wheel = traywheel.TrayWheel(self.hwnd, 1)  # "Scroll to dim" on the tray icon (uID 1)
         self.popup = popup.SliderPopup(self)  # the slider panel (left-click on the tray icon)
+        self.schedule_panel = schedulepanel.SchedulePanel(self)  # opened from the panel or the menu
 
     # ---------------------------------------------------------- window
     def _create_window(self):
@@ -141,6 +151,7 @@ class GammaDimApp:
         if wtsapi32:
             wtsapi32.WTSRegisterSessionNotification(self.hwnd, NOTIFY_FOR_THIS_SESSION)
         self.apply()
+        self.check_schedule()  # apply the rule that should be active now (e.g. after a restart)
         user32.SetTimer(self.hwnd, TIMER_WATCH, WATCH_INTERVAL_MS, None)
         # Task Scheduler housekeeping runs in the background (it starts schtasks.exe a few
         # times), so hotkeys and the tray respond immediately after start-up.
@@ -222,6 +233,72 @@ class GammaDimApp:
                 self.apply()
                 return
 
+    # ---------------------------------------------------------- schedule
+    def check_schedule(self, now=None):
+        """Every 2 s (and at start-up): apply a rule whose time has come since the last one."""
+        if not self.cfg["schedule_on"]:
+            return
+        now = now or dt.datetime.now()
+        due = schedule.due(self.cfg["schedule"], now, self.cfg["schedule_last"])
+        if not due:
+            return
+        rule, key, fade = due
+        self.cfg["schedule_last"] = key   # fire once: a later manual change is left alone
+        log(f"schedule: {key} -> {rule['level']}% tint={rule['tint']} ({'fade' if fade else 'catch-up'})")
+        self._stop_fade()
+        self.cfg["tint"] = rule["tint"]
+        if fade and rule["level"] != self.cfg["level"]:
+            self.fade_target = rule["level"]
+            interval = max(30, schedule.FADE_SECONDS * 1000 // abs(rule["level"] - self.cfg["level"]))
+            user32.SetTimer(self.hwnd, TIMER_FADE, interval, None)
+            self._changed()   # tint now; the level follows 1% per tick
+        else:
+            self.cfg["level"] = rule["level"]
+            self._changed()
+
+    def _fade_step(self):
+        if self.fade_target is None:
+            self._stop_fade()
+            return
+        diff = self.fade_target - self.cfg["level"]
+        self.cfg["level"] += (diff > 0) - (diff < 0)
+        if self.cfg["level"] == self.fade_target:
+            self._stop_fade()
+            self._changed()   # final step: update the icon and save
+        else:
+            self.apply()
+            self.popup.refresh()
+
+    def _stop_fade(self):
+        if self.fade_target is not None:
+            self.fade_target = None
+            user32.KillTimer(self.hwnd, TIMER_FADE)
+
+    def open_schedule(self, anchor=None):
+        """Schedule button in the slider panel, or Schedule... in the menu."""
+        self.popup.hide()
+        self.schedule_panel.show(anchor)
+
+    def update_schedule(self, on, rules):
+        """Called by the Schedule panel on every edit: save, and apply the rule that's active now."""
+        self.cfg["schedule_on"], self.cfg["schedule"] = on, schedule.normalize(rules)
+        self.cfg["schedule_last"] = ""
+        settings.save(self.cfg)
+        log(f"schedule changed: on={on} rules={self.cfg['schedule']}")
+        self.check_schedule()
+        self.popup.refresh()
+
+    schedule_on = property(lambda self: self.cfg["schedule_on"])
+    schedule_rules = property(lambda self: self.cfg["schedule"])
+
+    def _schedule_menu_text(self):
+        if not self.cfg["schedule_on"]:
+            return "Schedule..."
+        rule, at = schedule.next_change(self.cfg["schedule"], dt.datetime.now())
+        if rule is None:
+            return "Schedule..."
+        return f"Schedule...  (next: {schedulepanel.display_time(rule['time'])}\u2192 {rule['level']}%)"
+
     def step_level(self, steps):
         """Move by whole 5% steps (hotkeys and the mouse wheel): +1 brighter, -1 dimmer."""
         if steps > 0:
@@ -231,11 +308,13 @@ class GammaDimApp:
             self.set_level(-(-self.cfg["level"] // STEP) * STEP + steps * STEP)
 
     def set_level(self, level):
+        self._stop_fade()   # anything you do by hand wins over a fading scheduled change
         self.cfg["level"] = max(MIN_LEVEL, min(100, int(level)))
         self._changed()
 
     def preview_level(self, level):
         """While dragging the slider: change the gamma live, but don't redraw the icon or save yet."""
+        self._stop_fade()
         self.cfg["level"] = max(MIN_LEVEL, min(100, int(level)))
         self.apply(update_tray=False)
 
@@ -245,16 +324,19 @@ class GammaDimApp:
 
     def cycle_strength(self):
         """Low -> Medium -> High -> Low (and make sure the tint is on)."""
+        self._stop_fade()
         i = TINT_ORDER.index(self.cfg["tint_strength"]) if self.cfg["tint_strength"] in TINT_ORDER else 0
         self.cfg["tint_strength"] = TINT_ORDER[(i + 1) % len(TINT_ORDER)]
         self.cfg["tint"] = True
         self._changed()
 
     def toggle_tint(self):
+        self._stop_fade()
         self.cfg["tint"] = not self.cfg["tint"]
         self._changed()
 
     def reset(self):
+        self._stop_fade()
         self.cfg["level"], self.cfg["tint"] = 100, False
         self._changed()
 
@@ -364,6 +446,8 @@ class GammaDimApp:
             add(menu, MF_STRING, CMD_RESET, "Reset to normal\tCtrl+Alt+0")
             add(menu, MF_STRING | (MF_CHECKED if self.startup_on else 0), CMD_STARTUP,
                 "Start with Windows")
+            add(menu, MF_STRING | (MF_CHECKED if self.cfg["schedule_on"] else 0), CMD_SCHEDULE,
+                self._schedule_menu_text())
             add(menu, MF_STRING | (MF_CHECKED if self.cfg["scroll_to_dim"] else 0), CMD_SCROLL,
                 "Scroll on icon to change brightness")
             darker = settings.extended_gamma_range_enabled()
@@ -404,6 +488,8 @@ class GammaDimApp:
                 self._balloon("Couldn't change Start with Windows",
                               "Task Scheduler refused the change. See gammadim.log for details.")
             self.startup_on = settings.startup_enabled()
+        elif cmd == CMD_SCHEDULE:
+            self.open_schedule()
         elif cmd == CMD_SCROLL:
             self.cfg["scroll_to_dim"] = not self.cfg["scroll_to_dim"]
             if not self.cfg["scroll_to_dim"]:
@@ -494,10 +580,16 @@ class GammaDimApp:
     def _on_message(self, hwnd, msg, wparam, lparam):
         try:
             if msg == WM_TRAY and lparam == WM_LBUTTONUP:
-                self.popup.toggle()   # left click: brightness slider panel
+                # left click: brightness slider panel (or close the Schedule panel if that was open;
+                # clicking the icon has already hidden it, so check how recently)
+                if self.schedule_panel.visible or time.monotonic() - self.schedule_panel.hidden_at < 0.3:
+                    self.schedule_panel.hide()
+                else:
+                    self.popup.toggle()
                 return 0
             if msg == WM_TRAY and lparam == WM_RBUTTONUP:
                 self.popup.hide()
+                self.schedule_panel.hide()
                 self._show_menu()     # right click: full menu
                 return 0
             if msg == WM_TRAY and lparam == WM_MOUSEMOVE:
@@ -513,10 +605,15 @@ class GammaDimApp:
             if msg == WM_HOTKEY:
                 self._on_hotkey(wparam)
                 return 0
+            if msg == WM_TIMER and wparam == TIMER_FADE:
+                self._fade_step()
+                return 0
             if msg == WM_TIMER:
                 if wparam == TIMER_REAPPLY_SOON:
                     user32.KillTimer(hwnd, TIMER_REAPPLY_SOON)
                 self.check_still_applied()  # only re-writes gamma if it actually changed
+                if wparam == TIMER_WATCH:
+                    self.check_schedule()   # a scheduled time has come (or we just woke up)
                 return 0
             if msg in (WM_DISPLAYCHANGE, WM_DEVICECHANGE, WM_WTSSESSION_CHANGE, WM_SETTINGCHANGE) or (
                     msg == WM_POWERBROADCAST and wparam == PBT_APMRESUMEAUTOMATIC):

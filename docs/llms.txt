@@ -8,6 +8,7 @@ Key facts:
 - Brightness from 10% to 100% with a tray slider; warm evening tint with three strengths
 - Hotkeys: Ctrl+Alt+Up / Ctrl+Alt+Down (5% steps), Ctrl+Alt+T (tint), Ctrl+Alt+0 (reset to normal)
 - Scroll to dim: roll the mouse wheel (or two-finger scroll) over the tray icon to change brightness in 5% steps
+- Schedule: up to 6 daily times, each with a brightness and warm tint; changes fade in, manual changes are kept until the next time, missed times are caught up after sleep
 - Works on all connected monitors; re-applies automatically if a game or driver resets gamma
 - Safety: never below 10%; restores the normal screen when it quits, crashes or is killed (watchdog process)
 - Windows limits gamma to about 50% by default; the app's "Allow dimming below 50%" menu item sets HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\ICM\GdiIcmGammaRange = 256 (admin prompt, then restart)

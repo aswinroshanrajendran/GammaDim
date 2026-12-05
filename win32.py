@@ -183,6 +183,7 @@ IDC_HAND = 32649
 MONITOR_DEFAULTTONEAREST = 2
 SRCCOPY = 0x00CC0020
 DT_CENTER, DT_RIGHT, DT_VCENTER, DT_SINGLELINE, DT_NOPREFIX = 0x1, 0x2, 0x4, 0x20, 0x800
+DT_WORDBREAK, DT_END_ELLIPSIS = 0x10, 0x8000
 CLEARTYPE_QUALITY = 5
 TRANSPARENT = 1
 DWMWA_WINDOW_CORNER_PREFERENCE = 33
@@ -301,3 +302,17 @@ _sig(user32.UnhookWindowsHookEx, wintypes.BOOL, wintypes.HHOOK)
 _sig(user32.CallNextHookEx, LRESULT, wintypes.HHOOK, ctypes.c_int, wintypes.WPARAM, wintypes.LPARAM)
 _sig(shell32.Shell_NotifyIconGetRect, ctypes.c_long, ctypes.POINTER(NOTIFYICONIDENTIFIER),
      ctypes.POINTER(wintypes.RECT))
+
+
+# ======================================================================
+# Extra bindings for the Schedule panel (schedulepanel.py)
+# ======================================================================
+class SYSTEMTIME(ctypes.Structure):
+    _fields_ = [("wYear", wintypes.WORD), ("wMonth", wintypes.WORD), ("wDayOfWeek", wintypes.WORD),
+                ("wDay", wintypes.WORD), ("wHour", wintypes.WORD), ("wMinute", wintypes.WORD),
+                ("wSecond", wintypes.WORD), ("wMilliseconds", wintypes.WORD)]
+
+
+_sig(kernel32.GetTimeFormatEx, ctypes.c_int, wintypes.LPCWSTR, wintypes.DWORD, ctypes.POINTER(SYSTEMTIME),
+     wintypes.LPCWSTR, wintypes.LPWSTR, ctypes.c_int)
+_sig(user32.ScreenToClient, wintypes.BOOL, wintypes.HWND, ctypes.POINTER(wintypes.POINT))

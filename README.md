@@ -7,7 +7,7 @@
 ![Windows 10/11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-**[Download GammaDim.exe](../../releases/latest)** · [Website](https://aswinroshanrajendran.github.io/GammaDim/) · [FAQ](#faq) · [Report a problem](../../issues/new/choose)
+**[Download GammaDim.exe](https://github.com/aswinroshanrajendran/GammaDim/releases/latest/download/GammaDim.exe)** · [Website](https://aswinroshanrajendran.github.io/GammaDim/) · [FAQ](#faq) · [Report a problem](../../issues/new/choose)
 
 GammaDim is a tiny tray app for Windows 10/11. It dims the whole screen (every app,
 every window, every connected display) by lowering the graphics driver's **gamma ramp**,
@@ -21,6 +21,7 @@ when you switch windows, scroll, open menus or play video.
 
 - **Brightness slider** (left-click the tray icon): 10–100%, changes live as you drag.
 - **Scroll to dim:** point at the tray icon and roll the mouse wheel (or scroll with two fingers) to change brightness in 5% steps, no clicks needed.
+- **Schedule:** dim automatically at set times, for example 70% with warm tint at 9 PM, 45% at 11 PM and back to normal at 7 AM. Changes fade in gently, and anything you change by hand stays until the next time.
 - **Warm evening tint** with three strengths (Low / Medium / High).
 - **Keyboard shortcuts:** Ctrl+Alt+Up / Down (±5%), Ctrl+Alt+T (tint), Ctrl+Alt+0 (back to normal instantly).
 - **Every display** is dimmed, and the dim is **re-applied automatically** if a game, a resolution
@@ -115,8 +116,9 @@ The long code it prints should match the one in `GammaDim.exe.sha256`. You can a
 |---|---|
 | Brightness slider | **Left-click** the tray icon, then drag the slider. Mouse wheel ±5%, arrow keys ±1%, Page Up/Down ±10%. Esc or click elsewhere to close. |
 | Scroll to dim | Point at the tray icon and **roll the mouse wheel** (or scroll with two fingers on a touchpad): 5% per notch. Works on the taskbar and inside the hidden-icons flyout. Turn it off in the right-click menu. |
+| Schedule | **Schedule** button in the slider panel (or right-click → **Schedule...**): switch it on and set up to 6 times, each with a brightness and warm tint. See [Schedule](#schedule). |
 | Warm tint | **Warm tint** button in the panel, or **Ctrl+Alt+T**. Change strength with the **Strength** button. |
-| Presets and settings | **Right-click** the tray icon: 100 / 80 / 60 / 40 / 30 / 20%, tint, Start with Windows, Scroll on icon, Allow dimming below 50%, Help & updates, Uninstall, Quit |
+| Presets and settings | **Right-click** the tray icon: 100 / 80 / 60 / 40 / 30 / 20%, tint, Schedule, Start with Windows, Scroll on icon, Allow dimming below 50%, Help & updates, Uninstall, Quit |
 | Brighter / dimmer | **Ctrl+Alt+Up** / **Ctrl+Alt+Down** (5% steps) |
 | Back to normal instantly | **Ctrl+Alt+0** |
 | Quit | Right-click → **Quit** (the screen goes back to normal) |
@@ -139,6 +141,30 @@ If you prefer to do it by hand, run this in an **admin** PowerShell, then restar
 ```powershell
 New-ItemProperty -Path 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\ICM' -Name GdiIcmGammaRange -PropertyType DWord -Value 256 -Force
 ```
+
+### Schedule
+
+![GammaDim schedule panel](docs/schedule-panel.png)
+
+Click the **Schedule** button in the slider panel (or right-click the tray icon → **Schedule...**) and
+switch it **On**. Each card is one time of day:
+
+| Control | What it does |
+|---|---|
+| **‹ ›** or the mouse wheel over the time | 15 minutes earlier / later (hold **Shift** while scrolling for 5-minute steps) |
+| Mini slider (drag, or mouse wheel) | Brightness at that time |
+| Moon button | Warm tint on/off at that time |
+| Bin button / **+ Add time** | Remove / add a time (up to 6) |
+| Back arrow | Return to the brightness slider |
+
+Every change is saved and takes effect straight away; there's no Save button.
+
+- Each time repeats every day. When it comes, the brightness **fades** to the new level over about a minute.
+- **You stay in control:** if you change the brightness by hand, GammaDim keeps your choice until the next time.
+- If the PC was **asleep or off** at that time, GammaDim applies the right setting when you wake it or log in.
+- When you switch it on or edit it, the setting that should be active right now is applied straight away.
+- The right-click menu shows the next change, for example *Schedule... (next: 11:00 PM → 45%)*.
+- GammaDim has to be running for the schedule to work, so turn on **Start with Windows** too.
 
 ### Start with Windows
 
@@ -223,6 +249,7 @@ Close any running GammaDim first.
 | Command | What it checks |
 |---|---|
 | `python tools\selftest.py dist\GammaDim.exe` | Hotkeys, tint, 10% floor, auto re-apply after a reset, scrolling on the real tray icon, saved settings, and that a hard kill restores the screen. Every result is read back from Windows. |
+| `python tools\schedule_test.py` | Schedule: the time rules (midnight, sleep catch-up), fades and manual changes in the real app with a fake clock, and every button, slider and wheel action in the Schedule panel. |
 | `python tools\popup_test.py` | Slider panel: drag, click, wheel, keys and buttons. Also saves the screenshots in `docs\`. |
 | `python tools\check_gamma.py` | Prints the gamma Windows currently reports for each display. Screenshots can't show gamma changes. |
 | `python tools\uninstall_test.py` | The one-click uninstall, run against throwaway copies of the startup task and settings. |
@@ -233,7 +260,9 @@ Close any running GammaDim first.
 | File | What it does |
 |---|---|
 | `gammadim.py` | The app: tray icon, menu, hotkeys, re-apply timer, safe shutdown, watchdog process |
-| `popup.py` | The slider panel (drawn with GDI+, double-buffered) |
+| `popup.py` | The slider panel, and the shared panel base (GDI+ drawing, double-buffered, light/dark theme) |
+| `schedule.py` | Schedule rules: which one is active, when the next one fires, catch-up after sleep |
+| `schedulepanel.py` | The Schedule panel (same look and drawing code as the slider panel) |
 | `traywheel.py` | Scroll to dim: listens to the mouse wheel only while the pointer is on the tray icon |
 | `gamma.py` | Builds and applies gamma ramps per display; finds the darkest level Windows accepts |
 | `settings.py` | Saved settings, Start with Windows (Task Scheduler), the below-50% setting |
@@ -251,6 +280,10 @@ listens to the mouse wheel only while the pointer is on the tray icon, and stops
 **How do I make my laptop screen darker than the lowest brightness on Windows?**
 Download GammaDim, run it, left-click its tray icon and drag the slider down. Turn on
 *Allow dimming below 50%* once (right-click menu, then restart) to go as low as 10%.
+
+**Can GammaDim dim my screen automatically at night?**
+Yes. Click **Schedule** in the slider panel (or right-click → **Schedule...**) and set times, for example 70% with warm tint at 9 PM,
+45% at 11 PM and 100% at 7 AM. Each change fades in gently. See [Schedule](#schedule).
 
 **Can I change the brightness with the mouse wheel?**
 Yes. Point at the GammaDim tray icon and roll the wheel (or scroll with two fingers on a touchpad):

@@ -69,6 +69,8 @@ def screenshot(hwnd, path):
 
     r = wintypes.RECT()
     user32.GetWindowRect(hwnd, ctypes.byref(r))
+    # The visible frame (GetWindowRect also counts the invisible resize border around dialogs)
+    ctypes.WinDLL("dwmapi").DwmGetWindowAttribute(hwnd, 9, ctypes.byref(r), ctypes.sizeof(r))  # EXTENDED_FRAME_BOUNDS
     m = 0   # just the panel itself (no background from behind it)
     x, y, w, h = r.left - m, r.top - m, r.right - r.left + 2 * m, r.bottom - r.top + 2 * m
     screen = user32.GetDC(None)
