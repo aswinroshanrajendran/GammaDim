@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0 (2026-12-05)
+
+- **Scroll to dim:** point at the tray icon and roll the mouse wheel (or scroll with two fingers) to
+  change brightness in 5% steps. Works on the taskbar and inside the hidden-icons flyout, and can be
+  turned off in the right-click menu. The wheel is only listened to while the pointer is on the icon.
+- Fixed the tray tooltip showing "Â·" instead of "·" when the warm tint is on.
+
 ## 1.0.0 (2026-12-02)
 
 First public release.

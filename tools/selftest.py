@@ -53,6 +53,77 @@ def check(label, expect_rgb, tol=1.0):
     print(f"[{'PASS' if ok else 'FAIL'}] {label}: expected {expect_rgb}, got {state}")
 
 
+def wheel(notches):
+    """Roll the real mouse wheel (+ = away from you = brighter)."""
+    user32.mouse_event(0x0800, 0, 0, ctypes.c_ulong(notches * 120 & 0xFFFFFFFF), 0)  # MOUSEEVENTF_WHEEL
+    time.sleep(0.4)
+
+
+def scroll_test():
+    """Expects the app at 95%. Hover the tray icon, scroll, and read the gamma back."""
+    from ctypes import wintypes
+    import win32
+    # Same coordinate system as the app (it is per-monitor DPI aware), or the
+    # cursor would land in the wrong place on a scaled display.
+    user32.SetProcessDpiAwarenessContext(ctypes.c_void_p(-4))
+    hwnd = user32.FindWindowW("GammaDimWindow", None)
+    ident = win32.NOTIFYICONIDENTIFIER(cbSize=ctypes.sizeof(win32.NOTIFYICONIDENTIFIER), hWnd=hwnd, uID=1)
+    rc = wintypes.RECT()
+
+    def icon_rect():
+        return hwnd and win32.shell32.Shell_NotifyIconGetRect(ctypes.byref(ident), ctypes.byref(rc)) == 0
+
+    def hover():
+        """Move onto the icon with real (relative) mouse moves, so the tray reports the hover."""
+        cx, cy = (rc.left + rc.right) // 2, (rc.top + rc.bottom) // 2
+        user32.SetCursorPos(cx - 3, cy)
+        for _ in range(6):
+            user32.mouse_event(0x0001, 1, 0, 0, 0)  # MOUSEEVENTF_MOVE, 1 px right
+            time.sleep(0.05)
+        time.sleep(0.5)
+
+    def click():
+        user32.mouse_event(0x0002, 0, 0, 0, 0)
+        user32.mouse_event(0x0004, 0, 0, 0, 0)
+        time.sleep(1.2)
+
+    old = wintypes.POINT()
+    user32.GetCursorPos(ctypes.byref(old))
+    if not icon_rect():
+        print("[SKIP] scroll on tray icon: Windows doesn't report the icon's position")
+        return
+    in_flyout = False
+    try:
+        # An auto-hidden taskbar sits off-screen: touch the screen edge so it slides in.
+        user32.SetCursorPos((rc.left + rc.right) // 2, user32.GetSystemMetrics(1) - 1)
+        time.sleep(1.0)
+        icon_rect()
+        hover()
+        wheel(-2)
+        if any(v and abs(v[0] - 85) > 1 for v in read().values()):
+            # Nothing happened: the icon is in the hidden-icons flyout, and Windows gave us
+            # the position of the button that opens it. Open the flyout and try there.
+            in_flyout = True
+            click()
+            icon_rect()
+            hover()
+            wheel(-2)
+        where = "hidden-icons flyout" if in_flyout else "taskbar"
+        check(f"scroll down 2 notches on tray icon ({where}) -> 85%", (85, 85, 85))
+        wheel(1)
+        check("scroll up 1 notch on tray icon -> 90%", (90, 90, 90))
+        for _ in range(4):               # touchpad-style small deltas add up to one notch
+            user32.mouse_event(0x0800, 0, 0, 30, 0)
+            time.sleep(0.1)
+        time.sleep(0.3)
+        check("4 small touchpad deltas (= 1 notch) -> 95%", (95, 95, 95))
+    finally:
+        if in_flyout:
+            user32.keybd_event(0x1B, 0, 0, 0)  # Esc closes the flyout
+            user32.keybd_event(0x1B, 0, 2, 0)
+        user32.SetCursorPos(old.x, old.y)
+
+
 def main():
     target = sys.argv[1] if len(sys.argv) > 1 else None
     cmd = [os.path.abspath(target)] if target else [sys.executable, os.path.join(ROOT, "gammadim.py")]
@@ -107,6 +178,9 @@ def main():
         check("Ctrl+Alt+0 -> normal", (100, 100, 100))
         press("ctrl", "alt", "down")
         check("dim again to 95%", (95, 95, 95))
+
+        # "Scroll to dim": put the pointer on the real tray icon and roll the wheel
+        scroll_test()
 
         with open(settings.CONFIG_FILE, encoding="utf-8") as f:
             remembered = json.load(f)["level"]

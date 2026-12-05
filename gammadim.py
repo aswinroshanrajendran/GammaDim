@@ -1,9 +1,10 @@
-﻿"""
+"""
 GammaDim - dims the whole screen below Windows' minimum brightness using the
 graphics driver's gamma ramp (no overlay window, so no flicker).
 
     Tray icon, left click           : brightness slider panel (+ warm tint / strength buttons)
     Tray icon, right click          : presets, warm tint, start with Windows, quit
+    Mouse wheel over the tray icon  : brighter / dimmer in 5% steps ("Scroll to dim")
     Ctrl+Alt+Up / Ctrl+Alt+Down     : brighter / dimmer in 5% steps
     Ctrl+Alt+T                      : warm tint on/off
     Ctrl+Alt+0                      : back to normal instantly (100%, no tint)
@@ -31,6 +32,7 @@ import gamma
 import icon
 import popup
 import settings
+import traywheel
 import version
 from win32 import *  # noqa: F401,F403 - Win32 constants/structures (see win32.py)
 
@@ -44,7 +46,7 @@ TIP_PREFIX = "GammaDim"
 # hotkey ids
 HK_UP, HK_DOWN, HK_TINT, HK_RESET = 1, 2, 3, 4
 # timer ids
-TIMER_WATCH, TIMER_REAPPLY_SOON = 1, 2
+TIMER_WATCH, TIMER_REAPPLY_SOON = 1, 2   # (traywheel.TIMER_HOVER = 3)
 # menu command ids
 CMD_LEVEL = 1000          # CMD_LEVEL + percent
 CMD_TINT = 2000
@@ -54,6 +56,7 @@ CMD_RESET = 3001
 CMD_DARKER = 3002
 CMD_HELP = 3003
 CMD_UNINSTALL = 3004
+CMD_SCROLL = 3005
 CMD_QUIT = 3999
 TINT_ORDER = ("low", "medium", "high")
 WM_TRAY = WM_APP + 1
@@ -120,6 +123,7 @@ class GammaDimApp:
         self.msg_taskbar_created = user32.RegisterWindowMessageW("TaskbarCreated")
         self._wndproc = WNDPROC(self._on_message)  # keep a reference: ctypes callback
         self.hwnd = self._create_window()
+        self.wheel = traywheel.TrayWheel(self.hwnd, 1)  # "Scroll to dim" on the tray icon (uID 1)
         self.popup = popup.SliderPopup(self)  # the slider panel (left-click on the tray icon)
 
     # ---------------------------------------------------------- window
@@ -163,6 +167,7 @@ class GammaDimApp:
 
     def shutdown(self):
         """Restore gamma and remove the tray icon / hotkeys."""
+        self.wheel.stop()
         gamma.restore_all()
         self.applied.clear()
         for hk in (HK_UP, HK_DOWN, HK_TINT, HK_RESET):
@@ -216,6 +221,14 @@ class GammaDimApp:
                 log(f"{name}: gamma was reset by something else; re-applying")
                 self.apply()
                 return
+
+    def step_level(self, steps):
+        """Move by whole 5% steps (hotkeys and the mouse wheel): +1 brighter, -1 dimmer."""
+        if steps > 0:
+            # step up from what is actually showing, so a Windows-limited level responds at once
+            self.set_level((max(self.cfg["level"], self.effective_level) // STEP + steps) * STEP)
+        elif steps < 0:
+            self.set_level(-(-self.cfg["level"] // STEP) * STEP + steps * STEP)
 
     def set_level(self, level):
         self.cfg["level"] = max(MIN_LEVEL, min(100, int(level)))
@@ -275,10 +288,9 @@ class GammaDimApp:
 
     def _on_hotkey(self, hk_id):
         if hk_id == HK_UP:
-            # step up from what is actually showing, so a Windows-limited level responds at once
-            self.set_level((max(self.cfg["level"], self.effective_level) // STEP + 1) * STEP)
+            self.step_level(1)
         elif hk_id == HK_DOWN:
-            self.set_level(-(-self.cfg["level"] // STEP) * STEP - STEP)
+            self.step_level(-1)
         elif hk_id == HK_TINT:
             self.toggle_tint()
         elif hk_id == HK_RESET:
@@ -290,7 +302,7 @@ class GammaDimApp:
         if self.effective_level > self.cfg["level"]:
             text += f" (Windows limit: {self.effective_level}%)"
         if self.cfg["tint"]:
-            text += f" Â· warm ({self.cfg['tint_strength']})"
+            text += f" · warm ({self.cfg['tint_strength']})"
         return text
 
     def _nid(self):
@@ -352,6 +364,8 @@ class GammaDimApp:
             add(menu, MF_STRING, CMD_RESET, "Reset to normal\tCtrl+Alt+0")
             add(menu, MF_STRING | (MF_CHECKED if self.startup_on else 0), CMD_STARTUP,
                 "Start with Windows")
+            add(menu, MF_STRING | (MF_CHECKED if self.cfg["scroll_to_dim"] else 0), CMD_SCROLL,
+                "Scroll on icon to change brightness")
             darker = settings.extended_gamma_range_enabled()
             add(menu, MF_STRING | (MF_CHECKED if darker else 0), CMD_DARKER,
                 "Allow dimming below 50% (admin, restart)")
@@ -390,6 +404,11 @@ class GammaDimApp:
                 self._balloon("Couldn't change Start with Windows",
                               "Task Scheduler refused the change. See gammadim.log for details.")
             self.startup_on = settings.startup_enabled()
+        elif cmd == CMD_SCROLL:
+            self.cfg["scroll_to_dim"] = not self.cfg["scroll_to_dim"]
+            if not self.cfg["scroll_to_dim"]:
+                self.wheel.stop()
+            settings.save(self.cfg)
         elif cmd == CMD_UNINSTALL:
             self._uninstall()
         elif cmd == CMD_HELP:
@@ -480,6 +499,16 @@ class GammaDimApp:
             if msg == WM_TRAY and lparam == WM_RBUTTONUP:
                 self.popup.hide()
                 self._show_menu()     # right click: full menu
+                return 0
+            if msg == WM_TRAY and lparam == WM_MOUSEMOVE:
+                if self.cfg["scroll_to_dim"]:
+                    self.wheel.on_hover()  # pointer on the icon: listen to the wheel until it leaves
+                return 0
+            if msg == traywheel.WM_TRAY_WHEEL:
+                self.step_level(wparam if lparam else -wparam)
+                return 0
+            if msg == WM_TIMER and wparam == traywheel.TIMER_HOVER:
+                self.wheel.on_timer()
                 return 0
             if msg == WM_HOTKEY:
                 self._on_hotkey(wparam)

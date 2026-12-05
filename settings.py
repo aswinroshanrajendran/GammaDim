@@ -18,7 +18,7 @@ OLD_CONFIG_DIR = os.path.join(os.path.dirname(CONFIG_DIR), OLD_APP_NAME)
 CONFIG_FILE = os.path.join(CONFIG_DIR, "settings.json")
 LOG_FILE = os.path.join(CONFIG_DIR, "gammadim.log")
 
-DEFAULTS = {"level": 100, "tint": False, "tint_strength": "medium"}
+DEFAULTS = {"level": 100, "tint": False, "tint_strength": "medium", "scroll_to_dim": True}
 
 RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
 GAMMA_KEY = r"SOFTWARE\Microsoft\Windows NT\CurrentVersion\ICM"
@@ -41,7 +41,7 @@ def save(data):
     os.makedirs(CONFIG_DIR, exist_ok=True)
     tmp = CONFIG_FILE + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
-        json.dump({k: data[k] for k in DEFAULTS}, f, indent=2)
+        json.dump({k: data.get(k, v) for k, v in DEFAULTS.items()}, f, indent=2)
     os.replace(tmp, CONFIG_FILE)
 
 

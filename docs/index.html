@@ -26,7 +26,7 @@
   "description": "Flicker-free screen dimmer for Windows that dims below minimum brightness using the graphics driver's gamma ramp instead of an overlay window.",
   "applicationCategory": "UtilitiesApplication",
   "operatingSystem": "Windows 10, Windows 11",
-  "softwareVersion": "1.0.0",
+  "softwareVersion": "1.1.0",
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
   "downloadUrl": "https://github.com/aswinroshanrajendran/GammaDim/releases/latest",
   "url": "https://aswinroshanrajendran.github.io/GammaDim/",
@@ -39,6 +39,7 @@
     "Dims below Windows minimum brightness down to 10%",
     "No flicker: no overlay window",
     "Brightness slider in the system tray",
+    "Scroll to dim: roll the mouse wheel over the tray icon to change brightness",
     "Warm evening tint with three strengths",
     "Hotkeys Ctrl+Alt+Up, Ctrl+Alt+Down, Ctrl+Alt+T, Ctrl+Alt+0",
     "Works on every connected monitor",
@@ -56,6 +57,8 @@
   "mainEntity": [
     {"@type": "Question", "name": "How do I make my laptop screen darker than the lowest brightness on Windows?",
      "acceptedAnswer": {"@type": "Answer", "text": "Install GammaDim, left-click its tray icon and drag the brightness slider down. To go below 50%, choose 'Allow dimming below 50%' in its right-click menu once and restart the PC; then it can go down to 10%."}},
+    {"@type": "Question", "name": "Can I change the screen brightness with the mouse wheel?",
+     "acceptedAnswer": {"@type": "Answer", "text": "Yes. Point at the GammaDim tray icon and roll the mouse wheel, or scroll with two fingers on a touchpad. Each notch changes the brightness by 5%."}},
     {"@type": "Question", "name": "Why does my screen dimmer flicker when I switch windows or scroll?",
      "acceptedAnswer": {"@type": "Answer", "text": "Many screen dimmers draw a dark semi-transparent overlay window on top of everything, which Windows briefly redraws or reorders when windows change, causing flicker. GammaDim changes the graphics driver's gamma ramp instead, so there is no overlay and nothing to flicker."}},
     {"@type": "Question", "name": "What is gamma dimming?",
@@ -114,12 +117,12 @@
   <div class="cta">
     <a class="btn btn-primary" href="https://github.com/aswinroshanrajendran/GammaDim/releases/latest">Download for Windows</a>
     <a class="btn btn-secondary" href="https://github.com/aswinroshanrajendran/GammaDim">Source code on GitHub</a>
-    <span class="small">Version 1.0.0 · Windows 10 and 11 · 7 MB · MIT licence</span>
+    <span class="small">Version 1.1.0 · Windows 10 and 11 · 7 MB · MIT licence</span>
   </div>
 
   <img class="shot" src="slider-panel.png" width="455" height="152"
        alt="GammaDim brightness slider panel with warm tint and strength buttons, Windows 11 style">
-  <p class="small">Left-click the tray icon to open the brightness slider.</p>
+  <p class="small">Left-click the tray icon to open the brightness slider, or just point at it and roll the mouse wheel.</p>
 
   <h2>Why GammaDim</h2>
   <div class="grid">
@@ -172,11 +175,14 @@
     <tr><td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>↑</kbd> / <kbd>↓</kbd></td><td>Brighter / dimmer in 5% steps</td></tr>
     <tr><td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>T</kbd></td><td>Warm tint on/off</td></tr>
     <tr><td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>0</kbd></td><td>Back to normal instantly</td></tr>
+    <tr><td>Mouse wheel on the tray icon</td><td>Brighter / dimmer in 5% steps (Scroll to dim)</td></tr>
   </table>
 
   <h2>Frequently asked questions</h2>
   <h3>How do I make my laptop screen darker than the lowest brightness?</h3>
   <p>Run GammaDim and drag its slider down. Enable "Allow dimming below 50%" once (then restart) to reach 10%.</p>
+  <h3>Can I change the brightness with the mouse wheel?</h3>
+  <p>Yes. Point at the GammaDim tray icon and roll the wheel (or scroll with two fingers): 5% per notch.</p>
   <h3>Why do overlay screen dimmers flicker?</h3>
   <p>They draw a dark overlay window that Windows briefly redraws or reorders when windows change. GammaDim has no overlay.</p>
   <h3>Is it safe?</h3>

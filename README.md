@@ -20,6 +20,7 @@ when you switch windows, scroll, open menus or play video.
 ## Features
 
 - **Brightness slider** (left-click the tray icon): 10–100%, changes live as you drag.
+- **Scroll to dim:** point at the tray icon and roll the mouse wheel (or scroll with two fingers) to change brightness in 5% steps, no clicks needed.
 - **Warm evening tint** with three strengths (Low / Medium / High).
 - **Keyboard shortcuts:** Ctrl+Alt+Up / Down (±5%), Ctrl+Alt+T (tint), Ctrl+Alt+0 (back to normal instantly).
 - **Every display** is dimmed, and the dim is **re-applied automatically** if a game, a resolution
@@ -113,8 +114,9 @@ The long code it prints should match the one in `GammaDim.exe.sha256`. You can a
 | What | How |
 |---|---|
 | Brightness slider | **Left-click** the tray icon, then drag the slider. Mouse wheel ±5%, arrow keys ±1%, Page Up/Down ±10%. Esc or click elsewhere to close. |
+| Scroll to dim | Point at the tray icon and **roll the mouse wheel** (or scroll with two fingers on a touchpad): 5% per notch. Works on the taskbar and inside the hidden-icons flyout. Turn it off in the right-click menu. |
 | Warm tint | **Warm tint** button in the panel, or **Ctrl+Alt+T**. Change strength with the **Strength** button. |
-| Presets and settings | **Right-click** the tray icon: 100 / 80 / 60 / 40 / 30 / 20%, tint, Start with Windows, Allow dimming below 50%, Help & updates, Uninstall, Quit |
+| Presets and settings | **Right-click** the tray icon: 100 / 80 / 60 / 40 / 30 / 20%, tint, Start with Windows, Scroll on icon, Allow dimming below 50%, Help & updates, Uninstall, Quit |
 | Brighter / dimmer | **Ctrl+Alt+Up** / **Ctrl+Alt+Down** (5% steps) |
 | Back to normal instantly | **Ctrl+Alt+0** |
 | Quit | Right-click → **Quit** (the screen goes back to normal) |
@@ -220,7 +222,7 @@ Close any running GammaDim first.
 
 | Command | What it checks |
 |---|---|
-| `python tools\selftest.py dist\GammaDim.exe` | Hotkeys, tint, 10% floor, auto re-apply after a reset, saved settings, and that a hard kill restores the screen. Every result is read back from Windows. |
+| `python tools\selftest.py dist\GammaDim.exe` | Hotkeys, tint, 10% floor, auto re-apply after a reset, scrolling on the real tray icon, saved settings, and that a hard kill restores the screen. Every result is read back from Windows. |
 | `python tools\popup_test.py` | Slider panel: drag, click, wheel, keys and buttons. Also saves the screenshots in `docs\`. |
 | `python tools\check_gamma.py` | Prints the gamma Windows currently reports for each display. Screenshots can't show gamma changes. |
 | `python tools\uninstall_test.py` | The one-click uninstall, run against throwaway copies of the startup task and settings. |
@@ -232,6 +234,7 @@ Close any running GammaDim first.
 |---|---|
 | `gammadim.py` | The app: tray icon, menu, hotkeys, re-apply timer, safe shutdown, watchdog process |
 | `popup.py` | The slider panel (drawn with GDI+, double-buffered) |
+| `traywheel.py` | Scroll to dim: listens to the mouse wheel only while the pointer is on the tray icon |
 | `gamma.py` | Builds and applies gamma ramps per display; finds the darkest level Windows accepts |
 | `settings.py` | Saved settings, Start with Windows (Task Scheduler), the below-50% setting |
 | `icon.py` | Draws the tray and .exe icon in code |
@@ -240,13 +243,19 @@ Close any running GammaDim first.
 
 Everything talks to Windows directly through `ctypes` (no pywin32, Qt or Pillow). That's why it
 is small and idle at 0% CPU: the app sleeps in the Windows message loop until a hotkey, a click or
-a display change wakes it, plus a 2-second check that the gamma hasn't been reset.
+a display change wakes it, plus a 2-second check that the gamma hasn't been reset. Scroll to dim
+listens to the mouse wheel only while the pointer is on the tray icon, and stops as soon as it leaves.
 
 ## FAQ
 
 **How do I make my laptop screen darker than the lowest brightness on Windows?**
 Download GammaDim, run it, left-click its tray icon and drag the slider down. Turn on
 *Allow dimming below 50%* once (right-click menu, then restart) to go as low as 10%.
+
+**Can I change the brightness with the mouse wheel?**
+Yes. Point at the GammaDim tray icon and roll the wheel (or scroll with two fingers on a touchpad):
+each notch is 5%. If the icon is in the hidden-icons flyout, open the flyout first, or drag the icon onto the
+taskbar so it's always one scroll away.
 
 **Why does my screen dimmer flicker when I switch windows or scroll?**
 Many dimmers are a dark overlay window drawn on top of everything, and Windows briefly redraws or reorders it

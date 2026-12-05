@@ -275,3 +275,29 @@ _sig(gdiplus.GdipDrawPath, ctypes.c_int, _P, _P, _P)
 MB_YESNO = 0x4
 MB_ICONQUESTION = 0x20
 IDYES = 6
+
+
+# ======================================================================
+# Extra bindings for "Scroll to dim" (traywheel.py): tray icon position and
+# a low-level mouse hook that is installed only while the pointer is on the icon
+# ======================================================================
+WH_MOUSE_LL = 14
+HC_ACTION = 0
+HOOKPROC = ctypes.WINFUNCTYPE(LRESULT, ctypes.c_int, wintypes.WPARAM, wintypes.LPARAM)
+
+
+class MSLLHOOKSTRUCT(ctypes.Structure):
+    _fields_ = [("pt", wintypes.POINT), ("mouseData", wintypes.DWORD), ("flags", wintypes.DWORD),
+                ("time", wintypes.DWORD), ("dwExtraInfo", ctypes.c_size_t)]
+
+
+class NOTIFYICONIDENTIFIER(ctypes.Structure):
+    _fields_ = [("cbSize", wintypes.DWORD), ("hWnd", wintypes.HWND), ("uID", wintypes.UINT),
+                ("guidItem", GUID)]
+
+
+_sig(user32.SetWindowsHookExW, wintypes.HHOOK, ctypes.c_int, HOOKPROC, wintypes.HINSTANCE, wintypes.DWORD)
+_sig(user32.UnhookWindowsHookEx, wintypes.BOOL, wintypes.HHOOK)
+_sig(user32.CallNextHookEx, LRESULT, wintypes.HHOOK, ctypes.c_int, wintypes.WPARAM, wintypes.LPARAM)
+_sig(shell32.Shell_NotifyIconGetRect, ctypes.c_long, ctypes.POINTER(NOTIFYICONIDENTIFIER),
+     ctypes.POINTER(wintypes.RECT))
