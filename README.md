@@ -9,6 +9,9 @@
 
 **[Download GammaDim.exe](https://github.com/aswinroshanrajendran/GammaDim/releases/latest/download/GammaDim.exe)** · [Website](https://aswinroshanrajendran.github.io/GammaDim/) · [FAQ](#faq) · [Report a problem](../../issues/new/choose)
 
+> **There's also a Rust version:** [GammaDim-rs](https://github.com/aswinroshanrajendran/GammaDim-rs) is the same app,
+> feature for feature, rewritten in Rust: a 704 KB .exe that uses about 6 MB of memory (this Python build: 7.2 MB and 33 MB).
+
 GammaDim is a tiny tray app for Windows 10/11. It dims the whole screen (every app,
 every window, every connected display) by lowering the graphics driver's **gamma ramp**,
 the colour lookup table the GPU applies to every pixel. It doesn't place a dark see-through
