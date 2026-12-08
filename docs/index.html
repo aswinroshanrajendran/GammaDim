@@ -74,6 +74,8 @@
      "acceptedAnswer": {"@type": "Answer", "text": "No. Windows ignores gamma ramps while HDR is on, so turn HDR off to use GammaDim."}},
     {"@type": "Question", "name": "How do I uninstall GammaDim?",
      "acceptedAnswer": {"@type": "Answer", "text": "Right-click the tray icon and choose 'Uninstall GammaDim...'. It restores the normal screen, removes the startup task and its settings, offers to restore the Windows 50% limit, closes, and opens the folder so you can delete GammaDim.exe."}},
+    {"@type": "Question", "name": "Is there a faster, lighter version of GammaDim?",
+     "acceptedAnswer": {"@type": "Answer", "text": "Yes. GammaDim-rs is the same app with every feature, rebuilt in Rust. It is a 0.7 MB download, uses about 6 MB of memory and starts instantly, compared with 7 MB and about 33 MB for the original. Download it from https://github.com/aswinroshanrajendran/GammaDim-rs/releases/latest. It shares the original's settings; run only one at a time."}},
     {"@type": "Question", "name": "Does GammaDim save battery?",
      "acceptedAnswer": {"@type": "Answer", "text": "No. It darkens the image, not the backlight. Lower the normal Windows brightness first, then use GammaDim to go darker."}}
   ]
@@ -99,9 +101,9 @@
   .brand { font-weight:700; font-size:18px; color:var(--fg); text-decoration:none; display:flex; align-items:center; gap:10px; }
   .logo { width:26px; height:26px; border-radius:50%; background: conic-gradient(var(--accent) 0 62%, var(--line) 62% 100%); }
   .links { display:flex; gap:18px; margin-left:auto; font-size:15px; }
-  .links a { color: var(--muted); text-decoration:none; }
+  .links a { color: var(--muted); text-decoration:none; white-space:nowrap; }
   .links a:hover { color: var(--fg); }
-  @media (max-width: 720px) { .links { display:none; } .nav .btn { margin-left:auto; } }
+  @media (max-width: 860px) { .links { display:none; } .nav .btn { margin-left:auto; } }
   /* buttons */
   .btn { display:inline-flex; align-items:center; gap:8px; padding: 11px 20px; border-radius: 8px; font-weight:600;
          text-decoration:none; font-size:16px; transition: transform .1s, filter .1s; }
@@ -168,7 +170,7 @@
 <body>
 <nav class="nav"><div class="wrap">
   <a class="brand" href="#"><span class="logo" aria-hidden="true"></span>GammaDim</a>
-  <div class="links"><a href="#features">Features</a><a href="#schedule">Schedule</a><a href="#how">How it works</a><a href="#install">Install</a><a href="#faq">FAQ</a><a href="https://github.com/aswinroshanrajendran/GammaDim">GitHub</a></div>
+  <div class="links"><a href="#features">Features</a><a href="#rust">Rust version</a><a href="#schedule">Schedule</a><a href="#how">How it works</a><a href="#install">Install</a><a href="#faq">FAQ</a><a href="https://github.com/aswinroshanrajendran/GammaDim">GitHub</a></div>
   <a class="btn btn-primary btn-small" href="https://github.com/aswinroshanrajendran/GammaDim/releases/latest/download/GammaDim.exe">Download</a>
 </div></nav>
 
@@ -184,6 +186,7 @@
     </div>
     <p class="meta"><span id="ver">Version 1.2.0</span> · 7 MB · MIT licence ·
       <a href="https://github.com/aswinroshanrajendran/GammaDim/releases/latest">Release notes and checksum</a></p>
+    <p class="meta"><strong>New:</strong> <a href="#rust">GammaDim in Rust</a>, the fastest version yet: under 1 MB, with every feature.</p>
   </div>
   <figure style="margin:0">
     <img class="shot" src="slider-panel.png" width="520" height="120"
@@ -208,7 +211,28 @@
   </div>
 </div></section>
 
-<section id="schedule"><div class="wrap two">
+<section id="rust"><div class="wrap">
+  <span class="badge">New</span>
+  <h2>GammaDim in Rust: the fastest version yet</h2>
+  <p class="sub">The same app with every feature (slider, scroll to dim, schedule, warm tint, hotkeys, watchdog,
+    one-click uninstall), rebuilt from scratch in Rust. It looks and works exactly the same, but it's smaller,
+    lighter and starts instantly.</p>
+  <div class="grid">
+    <div class="card"><p>Download size</p><div class="big">0.7 MB</div><p>About 10 times smaller than the original 7 MB.</p></div>
+    <div class="card"><p>Memory while running</p><div class="big">~6 MB</div><p>About 5 times less than the original's ~33 MB.</p></div>
+    <div class="card"><p>Start-up</p><div class="big">Instant</div><p>Under a tenth of a second, and 0% CPU when idle.</p></div>
+  </div>
+  <div class="cta" style="margin-top:26px">
+    <a class="btn btn-primary" href="https://github.com/aswinroshanrajendran/GammaDim-rs/releases/latest/download/GammaDim.exe">Download the Rust version</a>
+    <a class="btn btn-secondary" href="https://github.com/aswinroshanrajendran/GammaDim-rs">Rust source code</a>
+  </div>
+  <p class="meta">Free · MIT licence · Windows 10 and 11 ·
+    <a href="https://github.com/aswinroshanrajendran/GammaDim-rs/releases/latest">Release notes and checksum</a>.
+    Already using GammaDim? Quit it, then run the Rust version: your settings and schedule carry over.
+    If you use <em>Start with Windows</em>, untick and tick it again so it starts the new file.</p>
+</div></section>
+
+<section class="alt" id="schedule"><div class="wrap two">
   <div>
     <h2>Dim automatically at night</h2>
     <p class="sub" style="margin-bottom:16px">Click <strong>Schedule</strong> in the slider panel and choose up to six times,
@@ -226,7 +250,7 @@
   </figure>
 </div></section>
 
-<section class="alt" id="how"><div class="wrap">
+<section id="how"><div class="wrap">
   <h2>What is gamma dimming?</h2>
   <p class="sub">Every pixel your PC shows passes through a small lookup table in the graphics driver called the
     <strong>gamma ramp</strong>. Normally it leaves colours unchanged. GammaDim scales it down, so the whole
@@ -248,7 +272,7 @@
   </div>
 </div></section>
 
-<section id="install"><div class="wrap">
+<section class="alt" id="install"><div class="wrap">
   <h2>How to install</h2>
   <p class="sub">One file, no installer. The download button always gets the newest version.</p>
   <div class="steps">
@@ -267,7 +291,7 @@
   </div>
 </div></section>
 
-<section class="alt" id="faq"><div class="wrap">
+<section id="faq"><div class="wrap">
   <h2>Frequently asked questions</h2>
   <p class="sub">More answers are in the <a href="https://github.com/aswinroshanrajendran/GammaDim#faq">full FAQ on GitHub</a>.</p>
     <details><summary>How do I make my laptop screen darker than the lowest brightness?</summary><p>Run GammaDim and drag its slider down. Enable "Allow dimming below 50%" once (right-click menu, then restart) to reach 10%.</p></details>
@@ -276,6 +300,7 @@
     <details><summary>Why do overlay screen dimmers flicker?</summary><p>They draw a dark overlay window that Windows briefly redraws or reorders when windows change. GammaDim has no overlay.</p></details>
     <details><summary>Is it safe?</summary><p>Yes. No admin rights for normal use, no permanent changes unless you opt in (each one can be undone from the menu), and the normal screen is restored when it quits, crashes or is killed. <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>0</kbd> always resets instantly.</p></details>
     <details><summary>Does it work with HDR, games and multiple monitors?</summary><p>Games and multiple monitors: yes. HDR: no, because Windows ignores gamma while HDR is on.</p></details>
+    <details><summary>What is the Rust version, and which one should I use?</summary><p>It's the same app with every feature, rebuilt in Rust: a 0.7 MB download that uses about 6 MB of memory and starts instantly, compared with 7 MB and about 33 MB for the original. Both work the same and share your settings, so pick the <a href="#rust">Rust version</a> if you want the lightest one. Run only one at a time.</p></details>
     <details><summary>How do I update to a new version?</summary><p>Quit GammaDim (right-click → Quit), download the new GammaDim.exe and put it in place of the old one, then start it. Your settings and schedule are kept.</p></details>
     <details><summary>How do I uninstall it?</summary><p>Right-click the tray icon → <strong>Uninstall GammaDim...</strong>. It cleans up everything and opens the folder so you can delete the .exe.</p></details>
     <details><summary>Does it save battery?</summary><p>No. It darkens the image, not the backlight. Lower the normal brightness first, then use GammaDim to go darker.</p></details>

@@ -18,6 +18,7 @@ Key facts:
 - Limitations: does not work while Windows HDR is on; does not lower the backlight, so it does not save battery
 - Privacy: no network access, no telemetry
 - Resource use: about 35 MB RAM, 0% CPU when idle
+- Rust version (fastest, lightest): GammaDim-rs, the same app with every feature rebuilt in Rust; 0.7 MB GammaDim.exe, about 6 MB RAM, starts instantly. Download: https://github.com/aswinroshanrajendran/GammaDim-rs/releases/latest. Shares the same settings; run only one version at a time
 
 ## Docs
 
