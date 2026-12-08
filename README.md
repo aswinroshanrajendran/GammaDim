@@ -7,10 +7,12 @@
 ![Windows 10/11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-**[Download GammaDim.exe](https://github.com/aswinroshanrajendran/GammaDim/releases/latest/download/GammaDim.exe)** · [Website](https://aswinroshanrajendran.github.io/GammaDim/) · [FAQ](#faq) · [Report a problem](../../issues/new/choose)
+**[Download GammaDim.exe (recommended, 0.7 MB)](https://github.com/aswinroshanrajendran/GammaDim-rs/releases/latest/download/GammaDim.exe)** · [Website](https://aswinroshanrajendran.github.io/GammaDim/) · [FAQ](#faq) · [Report a problem](../../issues/new/choose)
 
-> **There's also a Rust version:** [GammaDim-rs](https://github.com/aswinroshanrajendran/GammaDim-rs) is the same app,
-> feature for feature, rewritten in Rust: a 704 KB .exe that uses about 6 MB of memory (this Python build: 7.2 MB and 33 MB).
+> **Which download?** Take the **recommended** one: [GammaDim-rs](https://github.com/aswinroshanrajendran/GammaDim-rs),
+> the same app feature for feature, rebuilt in Rust. It's the fastest version yet: a 0.7 MB .exe that uses about 6 MB
+> of memory and starts instantly. This repository is the **classic** Python version (7 MB, about 33 MB of memory),
+> still available from its [latest release](../../releases/latest). Both share the same settings; run only one at a time.
 
 GammaDim is a tiny tray app for Windows 10/11. It dims the whole screen (every app,
 every window, every connected display) by lowering the graphics driver's **gamma ramp**,
@@ -34,7 +36,7 @@ when you switch windows, scroll, open menus or play video.
 - **Never leaves you stuck with a dark screen:** quitting, signing out, shutting down, an error,
   or even killing it in Task Manager all put the screen back to normal. It can't go below 10%,
   so the screen is never fully black.
-- **Light:** one ~7 MB file, ~35 MB of RAM, 0% CPU when idle. No installer, no internet access, no telemetry.
+- **Light:** one 0.7 MB file and about 6 MB of RAM with the recommended Rust version (classic: ~7 MB and ~33 MB), 0% CPU when idle. No installer, no internet access, no telemetry.
 
 ## What is gamma, and why doesn't it flicker?
 
@@ -90,7 +92,7 @@ Yes. GammaDim is designed to be safe to try and easy to remove completely:
 
 ## Install
 
-1. Download **`GammaDim.exe`** from the [latest release](../../releases/latest).
+1. Download **[`GammaDim.exe`](https://github.com/aswinroshanrajendran/GammaDim-rs/releases/latest/download/GammaDim.exe)** (recommended, 0.7 MB). The classic Python version is in this repository's [latest release](../../releases/latest).
 2. Move it somewhere permanent, for example `C:\Tools\GammaDim.exe` (not your Downloads folder).
 3. Double-click it. A round icon appears in the system tray, next to the clock.
 
@@ -323,7 +325,12 @@ No. It never goes below 10%. Ctrl+Alt+0 resets instantly, and quitting, crashing
 No. Only the optional *Allow dimming below 50%* setting asks for admin, once.
 
 **Does it slow my PC down?**
-No. It uses about 35 MB of RAM and 0% CPU when idle.
+No. The recommended Rust version uses about 6 MB of RAM (the classic version about 33 MB), and both use 0% CPU when idle.
+
+**Which download should I choose?**
+The [recommended one](https://github.com/aswinroshanrajendran/GammaDim-rs/releases/latest/download/GammaDim.exe), built in Rust: every feature, a 0.7 MB download, about 6 MB of memory and an instant start.
+The classic Python version in this repository works the same and shares your settings. To switch, right-click the tray
+icon → **Quit**, then run the new .exe; if you use *Start with Windows*, untick and tick it again.
 
 **How do I uninstall it?**
 Right-click the tray icon → **Uninstall GammaDim...**. It restores the screen, removes the startup task and
